@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="bg"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Голямото стадо</title>
+<title>Гръм над Йелоустоун</title>
 <meta name="description" content="Подкарай стадото през реката и го прибери в ранчото. 3D игра в браузъра.">
-<meta name="theme-color" content="#1d130c"><meta property="og:title" content="Голямото стадо"><meta property="og:description" content="Зори и Боби прибират стадото в ранчото."><meta property="og:image" content="cover.jpg">
+<meta name="theme-color" content="#1d130c"><meta property="og:title" content="Гръм над Йелоустоун"><meta property="og:description" content="Зори и Боби прибират стадото в ранчото."><meta property="og:image" content="cover.jpg">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐎</text></svg>">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#1d130c;color:#fff4df;font:500 16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
@@ -35,7 +35,7 @@ body[data-state=play][data-mode=touch] #touch{opacity:1}#touch button{position:a
 <div id="top"><button id="mute" aria-label="Звук"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9zM17 8a6 6 0 0 1 0 8"/></svg></button><button id="pause" aria-label="Пауза"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button></div>
 <canvas id="map" width="184" height="428"></canvas><div id="toast" role="status"></div></div>
 <div id="touch"><div id="stick"><div id="nub"></div></div><button class="s" data-k="sprint">Галоп</button><button class="j" data-k="jump">Скок</button><button class="l" data-k="lasso">Ласо</button><button class="f" data-k="shout">Свирни</button></div>
-<div id="menu"><div id="box"><h1 id="title">Голямото стадо</h1><p id="sub">Ти си Зори. Стадото се е пръснало из долината и двамата с Боби трябва да го приберете в ранчото.</p>
+<div id="menu"><div id="box"><h1 id="title">Гръм над Йелоустоун</h1><p id="sub">Ти си Зори. Стадото се е пръснало из долината и двамата с Боби трябва да го приберете в ранчото.</p>
 <div id="load"><span id="loadtxt">Зареждане…</span><div id="bar"><i></i></div></div><button id="go">Започни</button><ol id="rules"><li><b>Събери</b> трите групи в едно стадо. Кравите бягат от коня, затова ги заобикаляй.</li><li><b>Преведи</b> ги през реката между червените знамена. Встрани течението ги влачи.</li><li><b>Прогони</b> вълците: препусни срещу тях или подсвирни отблизо, всеки по два пъти.</li><li><b>Вкарай</b> стадото в корала. Губиш, ако вълците отцепят твърде много животни.</li></ol><p id="dev"></p><div id="keys"></div></div></div>
 <script type="module" src="game.js"></script>
 </body></html>

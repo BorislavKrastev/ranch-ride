@@ -21,6 +21,9 @@ export function whistle() {
   if (!C || !on) return; const t = C.currentTime; for (const [s, f0, f1, d] of [[0, 1500, 2500, .16], [.2, 2500, 1700, .3]]) { const o = C.createOscillator(), g = C.createGain(); o.frequency.setValueAtTime(f0, t + s); o.frequency.exponentialRampToValueAtTime(f1, t + s + d); env(g, t + s, .02, .16, d); o.connect(g).connect(out); o.start(t + s); o.stop(t + s + d + .1); }
 }
 export function swish(v = .3) { if (!C || !on) return; const t = C.currentTime, n = C.createBufferSource(), f = C.createBiquadFilter(), g = C.createGain(); n.buffer = noise; f.type = 'bandpass'; f.Q.value = 2; f.frequency.setValueAtTime(500, t); f.frequency.exponentialRampToValueAtTime(2200, t + .15); env(g, t, .08, v, .15); n.connect(f).connect(g).connect(out); n.start(t); n.stop(t + .4); }
+export function rumble(v, d) { // thunder and geyser
+  if (!C || !on || v < .02) return; const t = C.currentTime, n = C.createBufferSource(), f = C.createBiquadFilter(), g = C.createGain(); n.buffer = noise; n.loop = true; f.type = 'lowpass'; f.frequency.setValueAtTime(190, t); f.frequency.exponentialRampToValueAtTime(55, t + d); g.gain.setValueAtTime(.0001, t); for (let i = 0; i < 7; i++) g.gain.linearRampToValueAtTime(v * (.35 + Math.random() * .9) * (1 - i / 8), t + .12 + i * d / 7.5); g.gain.linearRampToValueAtTime(.0001, t + d); n.connect(f).connect(g).connect(out); n.start(t, Math.random()); n.stop(t + d + .1);
+}
 const cache = {};
 function pluck(freq, t, v) { // Karplus-Strong guitar
   const k = Math.round(freq); if (!cache[k]) { const sr = C.sampleRate, L = sr * 2.2 | 0, b = C.createBuffer(1, L, sr), d = b.getChannelData(0), P = Math.round(sr / freq); let lp = 0; for (let i = 0; i < P; i++) { lp += ((Math.random() * 2 - 1) - lp) * .5; d[i] = lp; } for (let i = P; i < L; i++) d[i] = (d[i - P] + d[Math.max(0, i - P - 1)]) * .4985; for (let i = 0; i < 400; i++) d[L - 1 - i] *= i / 400; cache[k] = b; }
