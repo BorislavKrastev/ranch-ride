@@ -38,5 +38,9 @@ body[data-state=play][data-mode=touch] #touch{opacity:1}#touch button{position:a
 <div id="touch"><div id="stick"><div id="nub"></div></div><button class="s" data-k="sprint">Галоп</button><button class="j" data-k="jump">Скок</button><button class="l" data-k="lasso">Ласо</button><button class="f" data-k="shout">Свирни</button></div>
 <div id="menu"><div id="box"><h1 id="title">Гръм над Йелоустоун</h1><p id="sub">Ти си Зори. Стадото се е пръснало из долината и двамата с Боби трябва да го приберете в ранчото.</p>
 <div id="load"><span id="loadtxt">Зареждане…</span><div id="bar"><i></i></div></div><button id="go">Започни</button><ol id="rules"><li><b>Събери</b> трите групи в едно стадо. Кравите бягат от коня, затова ги заобикаляй.</li><li><b>Преведи</b> ги през реката между червените знамена. Встрани течението ги влачи.</li><li><b>Прогони</b> вълците: препусни срещу тях или подсвирни отблизо, всеки по два пъти.</li><li><b>Вкарай</b> стадото в корала. Губиш, ако вълците отцепят твърде много животни.</li></ol><p id="dev"></p><div id="keys"></div></div></div>
-<script type="module" src="game.js"></script>
+<script type="module">
+const V="ca3fbd11fa";
+if(!V.startsWith("@"))try{const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"}),n=r.ok?(await r.text()).trim():"",u=new URL(location);if(/^[0-9a-f]{8,16}$/.test(n)&&n!==V&&u.searchParams.get("v")!==n){u.searchParams.set("v",n);location.replace(u);await new Promise(()=>{})}}catch(e){}
+window.VER=V;import("./game.js?v="+V);
+</script>
 </body></html>

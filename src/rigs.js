@@ -121,7 +121,7 @@ export class Rider {
     for (const s of ['L', 'R']) for (const [a, c] of pairs) this.rest[a + s] = t1.subVectors(this.J[c + s], this.J[a + s]).clone();
     for (const s of ['L', 'R']) this.rest['ha' + s] = this.rest['fa' + s].clone();
     this.vy = 0; this.y = 0; this.lean = 0; this.leanV = 0; this.side = 0; this.t = Math.random() * 9; this.arm = 0; this.armT = 0; this.headYaw = 0; this.wave = 0; this.spin = 0; this.look = 0;
-    this.handR = V(); this.handL = V(); this.seat = { fx: .36, fy: .40, fz: .24, kx: 1.6, kz: .7, sp: 0 }; this.thx = { L: this.b.thL.position.x, R: this.b.thR.position.x };
+    this.handR = V(); this.handL = V(); this.seat = { fx: .36, fy: .40, fz: .24, kx: 1.6, kz: .7, sp: 0, hh: .15, hz: .34 }; this.thx = { L: this.b.thL.position.x, R: this.b.thR.position.x };
   }
   setLod(i) { i = min(i, this.lods.length - 1); this.lods.forEach((m, k) => m.visible = k === i); }
   world(name, q) { const p = this.b[name].parent; this.W[name].copy(q); const pw = this.W[p.name]; this.b[name].quaternion.copy(pw ? q1.copy(pw).invert().multiply(q) : q); }
@@ -160,10 +160,10 @@ export class Rider {
       const A = acos(clamp((l1 * l1 + D * D - l2 * l2) / (2 * l1 * D), -1, 1)), pole = V().set(x * S.kx, 0, S.kz), n = V().copy(pole).addScaledVector(d, -pole.dot(d)).normalize();
       const u = V().copy(d).multiplyScalar(cos(A)).addScaledVector(n, sin(A)), K = V().copy(H).addScaledVector(u, l1), F = V().copy(H).addScaledVector(d, D);
       this.aim('th' + s, u); this.aim('sn' + s, F.sub(K).normalize());
-      this.world('fo' + s, Q.setFromEuler(e.set(-.06, x * .20, 0)));
+      this.world('fo' + s, Q.setFromEuler(e.set(-.24, x * .16, 0)));
     }
-    const hy = this.J.hips.y, bobH = this.y * .4 + gal * .02 * sin(w); this.arm = damp(this.arm, this.armT, 9, dt);
-    const L = V().set(.07, hy + .24 + bobH, .40 + gal * .10), R = V().set(-.10, hy + .22 + bobH, .37 + gal * .10);
+    const S0 = this.seat, hy = this.J.hips.y, bobH = this.y * .4 + gal * .02 * sin(w); this.arm = damp(this.arm, this.armT, 9, dt);
+    const L = V().set(.075, hy + S0.hh + bobH, S0.hz + gal * .10), R = V().set(-.085, hy + S0.hh - .015 + bobH, S0.hz - .02 + gal * .10);
     if (this.arm > .01) { // overhead rope swing / throw / hat wave
       this.spin += dt * 9.5; const o = V().set(-.24 + cos(this.spin) * .13, hy + .98, .05 + sin(this.spin) * .13); if (this.throwT > 0) { this.throwT -= dt; o.set(-.14, hy + .62, .62); } R.lerp(o, clamp(this.arm));
     }
