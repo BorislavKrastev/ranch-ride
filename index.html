@@ -29,6 +29,7 @@ body[data-state=play][data-mode=touch] #touch{opacity:1}#touch button{position:a
 @media(max-width:560px){#keys{grid-template-columns:1fr 1fr;gap:7px 12px}#toast{top:30%;font-size:18px;max-width:80vw}}
 @media(max-width:560px){#brand{top:max(4px,env(safe-area-inset-top));font-size:11px}#score,#top,#map{margin-top:10px}#goal{font-size:16px;max-width:calc(100vw - 262px)}#pb{width:120px}}
 #bb,#bo button{pointer-events:auto;border:0;border-radius:8px;background:#1d130c88;color:inherit;font:600 14px/1 inherit;font-family:inherit;cursor:pointer;min-height:40px;padding:0 13px;white-space:nowrap}#bb{display:flex;align-items:center;gap:8px;margin-top:12px}#bb i{width:9px;height:9px;border-radius:50%;background:#6fc3ff}#bo{display:none;margin-top:6px;gap:6px;grid-template-columns:auto auto;width:max-content}body.bo #bo{display:grid}#bo button{background:#1d130cc8;text-align:left}#bo button.sel{box-shadow:inset 0 0 0 2px #6fc3ff}#bt{position:absolute;left:0;top:0;width:0}#bt span{position:absolute;left:-70px;width:140px;top:-20px;text-align:center;font-size:13px;font-weight:600;color:#cfeaff}@media(max-height:480px){#bb{margin-top:8px}#bo{position:absolute;left:calc(100% + 12px);bottom:0;margin:0}}body.bo #bt,body.bo #mark{opacity:0!important}
+#slow{color:#ffd9a0;font-size:14px;margin:8px 0}
 </style></head>
 <body data-state="load" data-mode="keys">
 <canvas id="c"></canvas>
@@ -37,9 +38,9 @@ body[data-state=play][data-mode=touch] #touch{opacity:1}#touch button{position:a
 <canvas id="map" width="184" height="428"></canvas><div id="toast" role="status"></div></div>
 <div id="touch"><div id="stick"><div id="nub"></div></div><button class="s" data-k="sprint">Галоп</button><button class="j" data-k="jump">Скок</button><button class="l" data-k="lasso">Ласо</button><button class="f" data-k="shout">Свирни</button></div>
 <div id="menu"><div id="box"><h1 id="title">Гръм над Йелоустоун</h1><p id="sub">Ти си Зори. Стадото се е пръснало из долината и двамата с Боби трябва да го приберете в ранчото.</p>
-<div id="load"><span id="loadtxt">Зареждане…</span><div id="bar"><i></i></div></div><button id="go">Започни</button><ol id="rules"><li><b>Събери</b> трите групи в едно стадо. Кравите бягат от коня, затова ги заобикаляй.</li><li><b>Преведи</b> ги през реката между червените знамена. Встрани течението ги влачи.</li><li><b>Прогони</b> вълците: препусни срещу тях или подсвирни отблизо, всеки по два пъти.</li><li><b>Вкарай</b> стадото в корала. Губиш, ако вълците отцепят твърде много животни.</li></ol><p id="dev"></p><div id="keys"></div></div></div>
+<div id="load"><span id="loadtxt">Зареждане…</span><div id="bar"><i></i></div></div><p id="slow" hidden>Браузърът рисува без видеокартата и играта ще насича. Включи „Хардуерно ускорение“ в настройките на браузъра и го рестартирай.</p><button id="go">Започни</button><ol id="rules"><li><b>Събери</b> трите групи в едно стадо. Кравите бягат от коня, затова ги заобикаляй.</li><li><b>Преведи</b> ги през реката между червените знамена. Встрани течението ги влачи.</li><li><b>Прогони</b> вълците: препусни срещу тях или подсвирни отблизо, всеки по два пъти.</li><li><b>Вкарай</b> стадото в корала. Губиш, ако вълците отцепят твърде много животни.</li></ol><p id="dev"></p><div id="keys"></div></div></div>
 <script type="module">
-const V="ca3fbd11fa";
+const V="fc0528c5b9";
 if(!V.startsWith("@"))try{const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"}),n=r.ok?(await r.text()).trim():"",u=new URL(location);if(/^[0-9a-f]{8,16}$/.test(n)&&n!==V&&u.searchParams.get("v")!==n){u.searchParams.set("v",n);location.replace(u);await new Promise(()=>{})}}catch(e){}
 window.VER=V;import("./game.js?v="+V);
 </script>

@@ -36,7 +36,7 @@ float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
 float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*n2(p);p=p*2.07+vec2(3.1,1.7);a*=.5;}return s;}
 vec3 sky(vec3 d,vec3 sun,float t,bool clouds){
-  float y=max(d.y,0.),s=max(dot(d,sun),0.);
+  float y=max(d.y,0.),s=clamp(dot(d,sun),0.,1.);
   vec3 c=mix(vec3(.70,.82,.93),vec3(.30,.55,.88),smoothstep(0.,.24,y)); c=mix(c,vec3(.055,.20,.56),smoothstep(.12,.85,y));
   c+=vec3(1.,.80,.55)*pow(s,8.)*.16*(1.-y)+vec3(1.,.75,.45)*pow(s,60.)*.6;
   if(clouds&&d.y>.015){vec2 p=d.xz/(d.y+.12)*1.15+t*.006;float f=fb(p),g=fb(p+sun.xz*.18);float m=smoothstep(.66,.90,f)*smoothstep(.015,.16,d.y);
@@ -108,13 +108,13 @@ export function buildWorld(scene, renderer, tex, props, Q, peaks) {
   for (let b = 0; b < 9; b++) { const a = b * 1.7 + .4, rr = .06 + .045 * b, ox = Math.cos(b * 2.4) * rr, oz = Math.sin(b * 2.4) * rr, hh = .5 + .5 * ((b * 7) % 9) / 8, w = .0095 + .003 * (b % 3), k = b * 5; for (const [s, y] of [[-1, 0], [1, 0], [-.7, .55], [.7, .55], [0, 1]]) bp.push(ox + Math.cos(a) * w * s + Math.cos(a + 1.5) * y * y * (.10 + .05 * (b % 4)), y * hh, oz + Math.sin(a) * w * s + Math.sin(a + 1.5) * y * y * (.10 + .05 * (b % 4))); bi.push(k, k + 1, k + 2, k + 1, k + 3, k + 2, k + 2, k + 3, k + 4); }
   bl.setAttribute('position', new THREE.Float32BufferAttribute(bp, 3)); bl.setIndex(bi); const off = new Float32Array(Q.grass * 4); for (let i = 0; i < Q.grass; i++) off.set([rnd() * PS, rnd() * PS, rnd() * 6.28, rnd()], i * 4);
   bl.setAttribute('off', new THREE.InstancedBufferAttribute(off, 4)); bl.instanceCount = Q.grass;
-  const gu = { t: time, eye: { value: new THREE.Vector3() }, hero: { value: new THREE.Vector3() }, ht: { value: ht }, sun: { value: SUN }, fogC: { value: FOG } };
+  const gu = { t: time, eye: { value: new THREE.Vector3() }, hero: { value: new THREE.Vector3() }, look: { value: new THREE.Vector2(0, -1) }, ht: { value: ht }, sun: { value: SUN }, fogC: { value: FOG } };
   const grass = new THREE.Mesh(bl, new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: gu, vertexShader: `
-    attribute vec4 off;uniform float t;uniform vec3 eye,hero,sun;uniform sampler2D ht;varying vec3 c;varying float fz;
+    attribute vec4 off;uniform float t;uniform vec3 eye,hero,sun;uniform vec2 look;uniform sampler2D ht;varying vec3 c;varying float fz;
 float cshade(vec2 p){vec2 q=p*.0075+vec2(t*.012,t*.005),i=floor(q),f=fract(q);f=f*f*(3.-2.*f);
 #define HH(a) fract(sin(dot(a,vec2(127.1,311.7)))*43758.5453)
 return mix(.86,1.,smoothstep(.28,.55,mix(mix(HH(i),HH(i+vec2(1,0)),f.x),mix(HH(i+vec2(0,1)),HH(i+vec2(1,1)),f.x),f.y)));}
-    void main(){ vec2 w=mod(off.xy-eye.xz,${PS.toFixed(1)})-${(PS / 2).toFixed(1)}+eye.xz; vec2 uv=(w-vec2(${X0.toFixed(1)},${Z0.toFixed(1)}))/${CELL.toFixed(1)}; vec4 s=texture2D(ht,(uv+.5)/vec2(${NX}.,${NZ}.));
+    void main(){ vec2 w=mod(off.xy-eye.xz,${PS.toFixed(1)})-${(PS / 2).toFixed(1)}+eye.xz; c=vec3(0.);fz=0.; if(dot(w-eye.xz,look)<-2.5){gl_Position=vec4(2.,2.,2.,1.);return;} vec2 uv=(w-vec2(${X0.toFixed(1)},${Z0.toFixed(1)}))/${CELL.toFixed(1)}; vec4 s=texture2D(ht,(uv+.5)/vec2(${NX}.,${NZ}.));
       float d=distance(w,eye.xz),fade=1.-smoothstep(${(PS * .34).toFixed(1)},${(PS * .49).toFixed(1)},d); float sz=(.20+.34*off.w*(.6+.8*fract(sin(floor(w.x*.22)*7.3+floor(w.y*.22)*3.1)*43.7)))*fade*smoothstep(.15,.7,s.g+off.w*.2)*step(.2,s.g);
       float a=off.z,cs=cos(a),sn=sin(a); vec3 p=position; p.xz=mat2(cs,sn,-sn,cs)*p.xz*(.6+sz*1.5)*step(.02,sz); float y=p.y; p.y*=sz;
       float g=sin(w.x*.10+t*1.5)+sin(w.y*.13+t*1.1+w.x*.05); p.xz+=vec2(.10,.05)*(g+sin(t*4.+off.z*9.)*.35)*y*y*(.5+sz);
@@ -133,7 +133,7 @@ return mix(.86,1.,smoothstep(.28,.55,mix(mix(HH(i),HH(i+vec2(1,0)),f.x),mix(HH(i
       fragmentShader: `varying vec3 P;uniform float t;uniform vec3 sun,fogC;uniform sampler2D ht;${SKY}
       float w(vec2 p){return fb(p*vec2(.35,.9)+vec2(-t*.55,0.))+.5*fb(p*1.9+vec2(-t*1.1,t*.2));}
       void main(){float dep=${WATER.toFixed(2)}-texture2D(ht,((P.xz-vec2(${X0.toFixed(1)},${Z0.toFixed(1)}))/${CELL.toFixed(1)}+.5)/vec2(${NX}.,${NZ}.)).r; vec2 e=vec2(.12,0.);float a=w(P.xz);vec3 n=normalize(vec3((a-w(P.xz+e.xy))*1.5,1.,(a-w(P.xz+e.yx))*1.5));
-      vec3 v=normalize(cameraPosition-P);float f=.04+.96*pow(1.-max(dot(n,v),0.),4.);vec3 r=reflect(-v,n);r.y=abs(r.y);vec3 c=mix(vec3(.07,.12,.10),sky(r,sun,t,false),f);
+      vec3 v=normalize(cameraPosition-P);float f=.04+.96*pow(clamp(1.-dot(n,v),0.,1.),4.);vec3 r=reflect(-v,n);r.y=abs(r.y);vec3 c=mix(vec3(.07,.12,.10),sky(r,sun,t,false),f);
       c+=vec3(1.,.8,.5)*pow(max(dot(r,sun),0.),220.)*5.; float foam=(1.-smoothstep(.02,.30,dep))*smoothstep(.55,.95,a+.2);c=mix(c,vec3(.95,.92,.86),foam*.7);
       float d=distance(cameraPosition,P);gl_FragColor=vec4(mix(c,fogC,1.-exp(-d*d*.0000004)),smoothstep(0.,.18,dep)*mix(.72,.97,f));\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` })); m.renderOrder = 2; scene.add(m); }
 
@@ -158,7 +158,7 @@ return mix(.86,1.,smoothstep(.28,.55,mix(mix(HH(i),HH(i+vec2(1,0)),f.x),mix(HH(i
   const pines = species(CF.pine, 0, 5.4, 11, [1.10, 1.12, .95], .47, 1.96, scatter(Q.trees * .35 | 0, Q.forest * .30 | 0, (x, z) => (Math.abs(x) > 118 || z < -90 || z > 575 ? .9 : Math.abs(x) > 80 ? .15 : .02) * (patch(x, z, 70, 9) > -.10 ? 1 : .06)));
   const firs = species(CF.fir, 0, 2.4, 10.4, [1.0, 1.05, .95], .5, 1.96, scatter(Q.trees * .8 | 0, Q.forest * .75 | 0, (x, z) => (Math.abs(x) > 112 || z < -90 || z > 575 ? 1 : Math.abs(x) > 80 ? .12 : .008) * (patch(x, z, 60, 3) > -.16 ? 1 : .05)));
   const aspens = species(props.aspen, 0, 3.4, 5.6, [.92, .74, .32], .46, 1.92, scatter(Q.aspen, Q.aspen * 7 | 0, (x, z) => (Math.abs(z - RIVER(x)) < 34 && Math.abs(x) > 26 ? .8 : Math.abs(x) > 96 ? .5 : .015) * (patch(x, z, 38, 31) > .16 ? 1 : .01)));
-  tick.push((dt, eye) => { if (time.value - tl < .35) return; tl = time.value; pines(eye); firs(eye); aspens(eye); });
+  tick.push((dt, eye) => { if (time.value - tl < (tn < 3 ? 0 : .16)) return; tl = time.value; [pines, firs, aspens][tn++ % 3](eye); }); let tn = 0;
 
   // sagebrush
   { const p = [], n = [], c = []; for (let i = 0; i < 90; i++) { const a = rnd() * 6.28, u = .25 + rnd() * .75, x = Math.cos(a) * u, z = Math.sin(a) * u, y = (1 - u * u * .6) * (.6 + rnd() * .5), w = .05 + rnd() * .05, b = a + 1.57; p.push(x * .25 - Math.cos(b) * w, 0, z * .25 - Math.sin(b) * w, x * .25 + Math.cos(b) * w, 0, z * .25 + Math.sin(b) * w, x, y, z); for (let k = 0; k < 3; k++) { n.push(x * .8, .7, z * .8); const v = k < 2 ? .28 : .8 + rnd() * .5; c.push(.25 * v, .29 * v, .17 * v); } }
@@ -195,5 +195,5 @@ return mix(.86,1.,smoothstep(.28,.55,mix(mix(HH(i),HH(i+vec2(1,0)),f.x),mix(HH(i
 
   floor.needsUpdate = true;
   const geyser = buildPark({ scene, time, Q, rnd, height, SKY, SUN, FOG, RIVER, dirt, fbm, eagle: props.eagle, obstacles, tick });
-  return { sun, grass, geyser, flash, bolt, time, update(dt, eye, hero) { time.value += dt; gu.eye.value.copy(eye); gu.hero.value.copy(hero); const st = R * 2 / Q.shadow * 4; sun.target.position.set(Math.round(hero.x / st) * st, hero.y, Math.round(hero.z / st) * st); sun.position.copy(sun.target.position).addScaledVector(SUN, 130); for (const f of tick) f(dt, eye); } };
+  return { sun, grass, geyser, flash, bolt, time, update(dt, eye, hero, look) { time.value += dt; if (look) gu.look.value.set(look.x, look.z).normalize(); gu.eye.value.copy(eye); gu.hero.value.copy(hero); const st = R * 2 / Q.shadow * 4; sun.target.position.set(Math.round(hero.x / st) * st, hero.y, Math.round(hero.z / st) * st); sun.position.copy(sun.target.position).addScaledVector(SUN, 130); for (const f of tick) f(dt, eye); } };
 }
