@@ -36,7 +36,7 @@ export class Quadruped {
   update(dt, v) {
     const { b, J } = this; this.time += dt; const T = this.time; this.speed = v; this.steps.length = 0;
     const tg = Quadruped.gaitFor(v, this.kind); this.g = damp(this.g, tg, 4.5, dt); const g = this.g, mv = clamp(g);
-    const sc = this.kind === 'horse' ? 1 : .86;
+    const sc = this.kind === 'horse' ? 1 : this.kind === 'wolf' ? .55 : .86;
     let f = (g < 1 ? .85 : g < 2 ? lerp(.98, 1.5, g - 1) : lerp(1.5, 1.95, g - 2)) * this.freqMul;
     if (v > 7) f += (v - 7) * .045; if (v < 1.6 && v > .1) f = clamp(v / 1.65, .35, 1) * .98 * this.freqMul;
     this.phase += dt * f * (mv > .02 ? 1 : 0); this.freq = f; const ph = this.phase, w = ph * 2 * PI;
