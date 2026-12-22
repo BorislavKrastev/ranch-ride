@@ -45,11 +45,9 @@ vec3 sky(vec3 d,vec3 sun,float t,bool clouds){
 export function buildWorld(scene, renderer, tex, props, Q, peaks) {
   const time = { value: 0 }, tick = [], flash = { value: 0 }, bolt = { value: .1 };
   // sky + image based light
-  const skyMat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { sun: { value: SUN }, t: time, fl: flash, bx: bolt },
+  const skyMat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { sun: { value: SUN }, t: time },
     vertexShader: 'varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.);gl_Position=p.xyww;}',
-    fragmentShader: `varying vec3 d;uniform vec3 sun;uniform float t,fl,bx;${SKY}void main(){vec3 D=normalize(d),c=sky(D,sun,t,true);vec2 sd=normalize(vec2(.22,-.97));float w=smoothstep(.35,.88,dot(normalize(D.xz),sd));vec2 p=D.xz/(max(D.y,0.)+.22)*1.5+vec2(t*.006,0.);float f=fb(p*1.2+4.),f2=fb(p*2.9-t*.006+9.);float st=w*(1.-smoothstep(.42,.95,D.y+(f-.5)*.5));vec3 dk=mix(vec3(.022,.032,.052),vec3(.20,.21,.24),smoothstep(.32,.74,f*.65+f2*.35));float low=1.-smoothstep(.10,.26,D.y);dk=mix(dk,vec3(.30,.28,.27),low*.55);c=mix(c,dk,st*.97);
-      c+=vec3(.55,.62,.90)*fl*w*(1.-smoothstep(.0,.6,D.y))*(.10+1.5*f*f);
-      float az=atan(D.x,-D.z),y=D.y,x0=az-bx;float zz=(n2(vec2(y*16.,bx*50.))-.5)*.16+(n2(vec2(y*70.,bx*90.))-.5)*.035;float b1=abs(x0-zz),b2=abs(x0-zz-(.30-y)*.55*step(y,.30)-(n2(vec2(y*60.,7.))-.5)*.05);float on=fl*(1.-smoothstep(.36,.46,y))*smoothstep(.0,.03,y);c+=vec3(.80,.86,1.)*on*(5.*(1.-smoothstep(.0008,.0030,b1))+.0035/(b1+.006)+step(y,.30)*2.2*(1.-smoothstep(.0004,.0018,b2)));gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` });
+    fragmentShader: `varying vec3 d;uniform vec3 sun;uniform float t;${SKY}void main(){gl_FragColor=vec4(sky(normalize(d),sun,t,true),1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` });
   const dome = new THREE.Mesh(new THREE.SphereGeometry(10, 32, 24), skyMat); dome.frustumCulled = false; dome.renderOrder = -1;
   const es = new THREE.Scene(); es.add(dome); const ground = new THREE.Mesh(new THREE.CircleGeometry(9, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x5a5030 })); ground.position.y = -1; es.add(ground);
   const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(es, .03, .1, 50).texture; scene.environmentIntensity = .62; scene.add(dome);
