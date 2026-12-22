@@ -7,7 +7,7 @@ export const onMode = f => { cb = f; };
 function mode(m) { if (input.mode === m) return; input.mode = m; document.body.dataset.mode = m; cb(m); }
 export const press = k => { input.hit[k] = true; };
 export const take = k => { const v = input.hit[k]; input.hit[k] = false; return v; };
-const MAP = { Space: 'jump', KeyE: 'lasso', KeyF: 'shout', KeyH: 'hat', KeyM: 'mute', KeyC: 'cam', Escape: 'pause', KeyP: 'pause', Enter: 'start' };
+const MAP = { Space: 'jump', KeyE: 'lasso', KeyF: 'shout', KeyH: 'hat', KeyM: 'mute', KeyC: 'cam', KeyQ: 'orders', Digit1: 'o1', Digit2: 'o2', Digit3: 'o3', Digit4: 'o4', Escape: 'pause', KeyP: 'pause', Enter: 'start' };
 export function initInput(canvas) {
   const touch = matchMedia('(hover: none) and (pointer: coarse)').matches || (navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) < 820); input.mode = touch ? 'touch' : 'keys'; document.body.dataset.mode = input.mode;
   addEventListener('keydown', e => { if (e.repeat) { if (e.code === 'Space') e.preventDefault(); return; } K[e.code] = 1; mode('keys'); if (MAP[e.code] && !(e.target.tagName === 'BUTTON' && e.code !== 'Escape')) press(MAP[e.code]); if (/Space|Arrow/.test(e.code)) e.preventDefault(); });

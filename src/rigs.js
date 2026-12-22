@@ -121,7 +121,7 @@ export class Rider {
     for (const s of ['L', 'R']) for (const [a, c] of pairs) this.rest[a + s] = t1.subVectors(this.J[c + s], this.J[a + s]).clone();
     for (const s of ['L', 'R']) this.rest['ha' + s] = this.rest['fa' + s].clone();
     this.vy = 0; this.y = 0; this.lean = 0; this.leanV = 0; this.side = 0; this.t = Math.random() * 9; this.arm = 0; this.armT = 0; this.headYaw = 0; this.wave = 0; this.spin = 0; this.look = 0;
-    this.handR = V(); this.handL = V();
+    this.handR = V(); this.handL = V(); this.seat = { fx: .36, fy: .40, fz: .24, kx: 1.6, kz: .7, sp: 0 }; this.thx = { L: this.b.thL.position.x, R: this.b.thR.position.x };
   }
   setLod(i) { i = min(i, this.lods.length - 1); this.lods.forEach((m, k) => m.visible = k === i); }
   world(name, q) { const p = this.b[name].parent; this.W[name].copy(q); const pw = this.W[p.name]; this.b[name].quaternion.copy(pw ? q1.copy(pw).invert().multiply(q) : q); }
@@ -153,10 +153,14 @@ export class Rider {
     this.world('neck', Q.setFromEuler(e.set(this.lean * .45 - rock * .3, h.turn * .2 + this.look * .6, this.side * .3)));
     this.world('head', Q.setFromEuler(e.set(this.lean * .15 + .04 + sin(this.t * .7) * .02, h.turn * .3 + this.look, 0)));
     for (const s of ['L', 'R']) {
-      const x = s === 'L' ? 1 : -1; this.world('sh' + s, Q.copy(this.W.chest));
-      this.aim('th' + s, V().set(x * .60, -.50 - this.y * 1.2, .60 + gal * .05).normalize());
-      this.aim('sn' + s, V().set(x * -.02, -.95, -.10 - gal * .32 + rock * .5).normalize());
-      this.world('fo' + s, Q.setFromEuler(e.set(-.12 + gal * .12, x * .22, 0)));
+      const x = s === 'L' ? 1 : -1; b['th' + s].position.x = this.thx[s] + x * this.seat.sp; this.world('sh' + s, Q.copy(this.W.chest));
+      // legs: foot rests in the stirrup, knee bends outwards around the saddle
+      const S = this.seat, H = this.jointPos('th' + s, V()), l1 = this.rest['th' + s].length(), l2 = this.rest['sn' + s].length();
+      const T = V().set(x * S.fx, S.fy + this.y * .15, S.fz - gal * .05), d = V().subVectors(T, H), D = clamp(d.length(), .2, (l1 + l2) * .992); d.normalize();
+      const A = acos(clamp((l1 * l1 + D * D - l2 * l2) / (2 * l1 * D), -1, 1)), pole = V().set(x * S.kx, 0, S.kz), n = V().copy(pole).addScaledVector(d, -pole.dot(d)).normalize();
+      const u = V().copy(d).multiplyScalar(cos(A)).addScaledVector(n, sin(A)), K = V().copy(H).addScaledVector(u, l1), F = V().copy(H).addScaledVector(d, D);
+      this.aim('th' + s, u); this.aim('sn' + s, F.sub(K).normalize());
+      this.world('fo' + s, Q.setFromEuler(e.set(-.06, x * .20, 0)));
     }
     const hy = this.J.hips.y, bobH = this.y * .4 + gal * .02 * sin(w); this.arm = damp(this.arm, this.armT, 9, dt);
     const L = V().set(.07, hy + .24 + bobH, .40 + gal * .10), R = V().set(-.10, hy + .22 + bobH, .37 + gal * .10);
