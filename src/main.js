@@ -119,7 +119,10 @@ function herd(dt) {
       let ax = 0, az = 0, n = 0, sx = 0, sz = 0; for (const o of cows) if (o !== c && !o.pen) { const dx = c.x - o.x, dz = c.z - o.z, d = hypot(dx, dz) || .01; if (d < 3.1) { sx += dx / d * (3.1 - d); sz += dz / d * (3.1 - d); } if (d < 24) { ax += sin(o.yaw) * o.v; az += cos(o.yaw) * o.v; n++; if (d < 10 && o.fear > c.fear + .15) c.fear += dt * .35; } }
       c.fear = thr > c.fear ? damp(c.fear, min(1, thr), 3.5, dt) : max(0, c.fear - dt * .085); fx += sx * 1.5; fz += sz * 1.5; if (n) { const l = max(4, hypot(ax, az)); fx += ax / l * .55; fz += az / l * .55; }
       const cx = cen.x - c.x, cz = cen.z - c.z, cd = hypot(cx, cz) || 1, co = clamp((cd - 5) / 26) * (.25 + c.fear * 1.0); fx += cx / cd * co; fz += cz / cd * co;
-      if (c.z < 75 && c.z > -5 && abs(c.x) < 40) { const tx = -c.x, tz = (c.z > 26 ? 18 : 0) - c.z, l = hypot(tx, tz) || 1, k = .5 + c.fear * 1.1; fx += tx / l * k; fz += tz / l * k; c.fear = max(c.fear, .22); }
+      const wing = c.z < 38 ? lerp(8, 17, clamp((c.z - 22) / 16)) : c.z < 60 ? lerp(17, 34, (c.z - 38) / 22) : lerp(34, 52, (c.z - 60) / 20);
+      if (!c.rope && was > PEN.r && c.z < 82 && (c.z < 21 || abs(c.x) > wing + .5)) { // missed the gate: walk back around the fence to the mouth of the funnel
+        const s = c.x < 0 ? -1 : 1, tx = c.z < 70 ? s * 62 : s * 40, tz = c.z < 70 ? (abs(c.x) > 50 ? 84 : c.z + 8) : 92, l = hypot(tx - c.x, tz - c.z) || 1; fx = fx * .35 + (tx - c.x) / l * 2.2; fz = fz * .35 + (tz - c.z) / l * 2.2; c.fear = max(c.fear, .36); }
+      else if (c.z < 75 && c.z > -5 && abs(c.x) < 48) { const tx = -c.x, tz = (c.z > 26 ? 18 : 0) - c.z, l = hypot(tx, tz) || 1, k = .5 + c.fear * 1.1; fx += tx / l * k; fz += tz / l * k; c.fear = max(c.fear, .22); }
       c.want = c.fear < .10 ? 0 : lerp(1.2, 8.8, clamp((c.fear - .10) / .8)); if (c.bolt > 0) { c.bolt -= dt; fx = sin(c.by) * 3 + sx; fz = cos(c.by) * 3 + sz; c.want = 8; c.fear = .6; }
       if (c.rope) { const dx = me.x - c.x, dz = me.z - c.z; fx = dx / dm + sx; fz = dz / dm + sz; c.want = dm > 5 ? clamp((dm - 4) * 1.1, 0, 8) : 0; if (dm > 12) { c.x += dx / dm * (dm - 12); c.z += dz / dm * (dm - 12); me.v *= 1 - dt * 1.5; } c.fear = .15; }
       if (c.x > 100) fx -= (c.x - 100) * .14; if (c.x < -100) fx += (-100 - c.x) * .14; if (c.z > 525) fz -= (c.z - 525) * .14; if (c.z < -50) fz += 2;
